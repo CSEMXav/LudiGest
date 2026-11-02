@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getStoredUser, saveLocation, logout, updateStoredUser } from "@/lib/auth";
 import { apiGet, apiPatch, refreshSession } from "@/lib/api";
 import { checkForUpdate, DOWNLOAD_URL, APP_VERSION, type UpdateInfo } from "@/lib/version";
-import { registerPushToken } from "@/lib/push";
+import { registerPushToken, unregisterPushToken } from "@/lib/push";
 import { LOCATIONS } from "@ludigest/types";
 import type { StoredUser } from "@/lib/auth";
 
@@ -154,6 +154,7 @@ export default function AccountScreen() {
   }
 
   async function handleLogout() {
+    await unregisterPushToken(); // avant d'effacer le jeton d'authentification
     await logout();
     router.replace("/(auth)/login");
   }

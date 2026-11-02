@@ -74,3 +74,12 @@ export async function registerPushToken(): Promise<string | null> {
     return `Erreur technique: ${msg}`;
   }
 }
+
+/** À la déconnexion : retire le token de ce téléphone du compte, sinon il recevrait encore ses notifications. */
+export async function unregisterPushToken(): Promise<void> {
+  try {
+    await apiFetch("/api/user/push-token", { method: "DELETE" });
+  } catch (err) {
+    console.warn("[push] Retrait du token impossible :", err instanceof Error ? err.message : String(err));
+  }
+}
