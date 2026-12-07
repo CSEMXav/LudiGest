@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   if (user.role !== "ADMIN") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
 
-  const { name, category, bggId: bggIdInput, force } = await req.json();
+  const { name, category, bggId: bggIdInput, barcode: barcodeInput, force } = await req.json();
   if (!name || !category) {
     return NextResponse.json({ error: "Nom et catégorie requis." }, { status: 400 });
   }
@@ -71,7 +71,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Le même barcode peut être partagé par plusieurs exemplaires du même jeu
-  const barcode = bggDetails?.barcode ?? null;
+  // Code-barres saisi ou scanné par l'admin en priorité, sinon celui trouvé via BGG
+  const barcode = (typeof barcodeInput === "string" && barcodeInput.trim()) || bggDetails?.barcode || null;
 
   // BGG renvoie des descriptions en anglais : on traduit en français (résumé + type)
   const [summaryFr, typeFr] = await Promise.all([

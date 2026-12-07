@@ -5,6 +5,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { apiGet, apiPost } from "@/lib/api";
+import { getStoredUser } from "@/lib/auth";
 import { Pion, CAT_PION } from "@/components/Pion";
 
 const CAT_CONFIG: Record<string, { label: string; color: string }> = {
@@ -62,6 +63,11 @@ export default function GameDetailScreen() {
   const [rateLoading, setRateLoading] = useState(false);
   const [reportMsg, setReportMsg] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    getStoredUser().then((u) => setIsAdmin(u?.role === "ADMIN")).catch(() => {});
+  }, []);
 
   useEffect(() => {
     apiGet<GameDetail>(`/api/games/${id}`)
@@ -193,6 +199,11 @@ export default function GameDetailScreen() {
             <TouchableOpacity style={s.actionBtn} onPress={() => setShowRateModal(true)}>
               <Text style={s.actionBtnText}>★ Noter</Text>
             </TouchableOpacity>
+            {isAdmin && (
+              <TouchableOpacity style={[s.actionBtn, { borderColor: "#d24a1f" }]} onPress={() => router.push(`/admin/edit-game/${id}` as any)}>
+                <Text style={[s.actionBtnText, { color: "#d24a1f" }]}>✏️ Modifier</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {/* Avis */}

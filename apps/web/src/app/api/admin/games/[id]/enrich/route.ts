@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { verifyMobileToken } from "@/lib/mobile-auth";
 import { searchBGG, getGameDetails } from "@/lib/bgg";
 import { ensureFrenchSummary, translateToFrench } from "@/lib/translate";
 
-export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  // Session web (NextAuth) ou jeton Bearer de l'application mobile
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
+  const user = session?.user ?? (await verifyMobileToken(req));
+  if (!user || user.role !== "ADMIN") {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 

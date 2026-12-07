@@ -33,7 +33,8 @@ const LINKS: {
   tag: "APP" | "WEB";
 }[] = [
   { label: "Ajouter un jeu",     kind: "die",    tint: P.primary, action: "local", route: "/admin/add-game",              tag: "APP" },
-  { label: "Gérer les jeux",     kind: "meeple", tint: P.ocre,    action: "web",   url: `${WEB_ADMIN}/games`,             tag: "WEB" },
+  { label: "Gérer les jeux",     kind: "meeple", tint: P.ocre,    action: "local", route: "/admin/games",                 tag: "APP" },
+  { label: "Jeux : gestion avancée", kind: "meeple", tint: P.ocre, action: "web",  url: `${WEB_ADMIN}/games`,             tag: "WEB" },
   { label: "Gérer les emprunts", kind: "hex",    tint: P.bleu,    action: "web",   url: `${WEB_ADMIN}/loans`,             tag: "WEB" },
   { label: "Utilisateurs",       kind: "chip",   tint: "#5b4d40", action: "web",   url: `${WEB_ADMIN}/users`,             tag: "WEB" },
   { label: "Sessions ludiques",  kind: "star",   tint: P.vert,    action: "web",   url: `${WEB_ADMIN}/sessions`,          tag: "WEB" },

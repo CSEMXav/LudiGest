@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getStoredUser, saveLocation, logout, updateStoredUser } from "@/lib/auth";
 import { apiGet, apiPatch, refreshSession } from "@/lib/api";
 import { checkForUpdate, DOWNLOAD_URL, APP_VERSION, type UpdateInfo } from "@/lib/version";
-import { registerPushToken, unregisterPushToken } from "@/lib/push";
+import { registerPushToken, unregisterPushToken, getPushStatus, type PushStatus } from "@/lib/push";
 import { LOCATIONS } from "@ludigest/types";
 import type { StoredUser } from "@/lib/auth";
 
@@ -86,6 +86,12 @@ export default function AccountScreen() {
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [pushActivating, setPushActivating] = useState(false);
+  const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
+  const [notifsOpen, setNotifsOpen] = useState(false);
+
+  async function refreshPushStatus() {
+    setPushStatus(await getPushStatus());
+  }
 
   async function load(silent = false) {
     if (!silent) {
@@ -108,7 +114,7 @@ export default function AccountScreen() {
     setRefreshing(false);
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); refreshPushStatus(); }, []);
 
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -166,6 +172,7 @@ export default function AccountScreen() {
   async function handleActivatePush() {
     setPushActivating(true);
     const err = await registerPushToken();
+    await refreshPushStatus();
     setPushActivating(false);
     if (!err) {
       Alert.alert("Notifications activées ✓", "Vous recevrez désormais les rappels et alertes sur ce téléphone.");
@@ -186,6 +193,17 @@ export default function AccountScreen() {
   })();
 
   const displayName = [firstName, lastName].filter(Boolean).join(" ") || user?.name || "…";
+  const unreadCount = notifs.filter((n) => !n.read).length;
+  const pushActive = !!pushStatus && pushStatus.supported && pushStatus.permission === "granted" && pushStatus.registered;
+  const pushStatusLabel = !pushStatus
+    ? null
+    : pushActive
+      ? "✓ Activées sur ce téléphone"
+      : !pushStatus.supported
+        ? "Indisponibles sur cet appareil (simulateur ou Expo Go)"
+        : pushStatus.permission === "denied"
+          ? "⚠️ Refusées dans les réglages du téléphone"
+          : "Pas encore activées sur ce téléphone";
 
   if (!user && !profile) {
     return <View style={{ flex: 1, justifyContent: "center" }}><ActivityIndicator color={P.primary} /></View>;
@@ -330,11 +348,24 @@ export default function AccountScreen() {
         {/* Notifications */}
         {notifs.length > 0 && (
           <View style={s.card}>
-            <Text style={s.cardTitle}>Notifications</Text>
-            {notifs.map((n, i) => (
+            <TouchableOpacity style={s.collapseHeader} onPress={() => setNotifsOpen((o) => !o)} activeOpacity={0.7}>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.cardTitle, { marginBottom: 0 }]}>Notifications</Text>
+                <Text style={s.collapseSub}>
+                  {notifs.length} reçue{notifs.length > 1 ? "s" : ""}
+                  {unreadCount > 0 ? ` · ${unreadCount} non lue${unreadCount > 1 ? "s" : ""}` : ""}
+                  {notifsOpen ? "" : " · appuyer pour afficher"}
+                </Text>
+              </View>
+              {unreadCount > 0 && (
+                <View style={s.unreadBadge}><Text style={s.unreadBadgeText}>{unreadCount}</Text></View>
+              )}
+              <Text style={s.chevron}>{notifsOpen ? "▲" : "▼"}</Text>
+            </TouchableOpacity>
+            {notifsOpen && notifs.map((n, i) => (
               <View
                 key={n.id}
-                style={[nt.row, i > 0 && { borderTopWidth: 1, borderTopColor: P.rule }, !n.read && { backgroundColor: P.primarySoft }]}
+                style={[nt.row, { borderTopWidth: 1, borderTopColor: P.rule }, i === 0 && { marginTop: 12 }, !n.read && { backgroundColor: P.primarySoft }]}
               >
                 <NotifIcon type={n.type} />
                 <View style={{ flex: 1 }}>
@@ -374,14 +405,21 @@ export default function AccountScreen() {
         <View style={s.card}>
           <Text style={s.cardTitle}>Notifications push</Text>
           <Text style={s.cardDesc}>Recevez des rappels d'emprunt et alertes directement sur votre téléphone.</Text>
+          {pushStatusLabel && (
+            <View style={[s.pushStatus, { backgroundColor: pushActive ? "#e8f3dc" : pushStatus?.permission === "denied" ? P.primarySoft : P.bg }]}>
+              <Text style={[s.pushStatusText, { color: pushActive ? "#3d5a1a" : pushStatus?.permission === "denied" ? "#7c2410" : P.ink2 }]}>
+                {pushStatusLabel}
+              </Text>
+            </View>
+          )}
           <TouchableOpacity
-            style={[s.saveBtn, pushActivating && { opacity: 0.6 }]}
+            style={[s.saveBtn, pushActive && s.saveBtnDone, pushActivating && { opacity: 0.6 }]}
             onPress={handleActivatePush}
             disabled={pushActivating}
           >
             {pushActivating
               ? <ActivityIndicator color="#fff" size="small" />
-              : <Text style={s.saveBtnText}>🔔 Activer les notifications</Text>}
+              : <Text style={s.saveBtnText}>{pushActive ? "✓ Notifications activées · réactiver" : "🔔 Activer les notifications"}</Text>}
           </TouchableOpacity>
         </View>
 
@@ -425,7 +463,15 @@ const s = StyleSheet.create({
   switchLabel:   { fontSize: 13, fontWeight: "600", color: P.ink },
   switchDesc:    { fontSize: 11, color: P.ink3, marginTop: 2 },
   saveBtn:       { backgroundColor: P.ink, borderRadius: 100, paddingVertical: 12, alignItems: "center" },
+  saveBtnDone:   { backgroundColor: P.vert },
   saveBtnText:   { color: "#fff", fontSize: 14, fontWeight: "700" },
+  pushStatus:    { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 12 },
+  pushStatusText:{ fontSize: 12, fontWeight: "700" },
+  collapseHeader:{ flexDirection: "row", alignItems: "center", gap: 10 },
+  collapseSub:   { fontSize: 12, color: P.ink3, marginTop: 2 },
+  unreadBadge:   { backgroundColor: P.primary, borderRadius: 12, minWidth: 24, height: 24, paddingHorizontal: 7, alignItems: "center", justifyContent: "center" },
+  unreadBadgeText:{ color: "#fff", fontSize: 12, fontWeight: "800" },
+  chevron:       { fontSize: 12, color: P.ink3 },
 
   locationRow:   { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   locationBtn:   { flex: 1, borderWidth: 1.5, borderColor: P.rule, borderRadius: 12, padding: 14, alignItems: "center" },

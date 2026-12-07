@@ -71,6 +71,8 @@ export default function RootLayout() {
       <Stack.Screen name="game/[id]" options={{ title: "Détail du jeu" }} />
       <Stack.Screen name="account" options={{ title: "Mon compte" }} />
       <Stack.Screen name="admin/add-game" options={{ title: "Ajouter un jeu" }} />
+      <Stack.Screen name="admin/games" options={{ title: "Gérer les jeux" }} />
+      <Stack.Screen name="admin/edit-game/[id]" options={{ title: "Modifier le jeu" }} />
     </Stack>
   );
 }
