@@ -23,6 +23,7 @@ model User {
   nickname         String?
   visibleInMembers Boolean  @default(true)
   pushToken        String?
+  receiveAppInfo   Boolean  @default(true)
   createdAt        DateTime @default(now())
 
   loans                  Loan[]

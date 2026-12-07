@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
   const recipientWhere = {
     suspended: false,
     emailVerified: true,
+    receiveAppInfo: true,
     location: admin.location,
     notifications: { none: { type: "PROPOSALS_OPEN", createdAt: { gte: window.opensAt ?? undefined } } },
   };
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
   if (mode === "preview") {
     const [recipients, total] = await Promise.all([
       prisma.user.count({ where: recipientWhere }),
-      prisma.user.count({ where: { suspended: false, emailVerified: true, location: admin.location } }),
+      prisma.user.count({ where: { suspended: false, emailVerified: true, receiveAppInfo: true, location: admin.location } }),
     ]);
     return NextResponse.json({
       ...renderProposalsOpenEmail({ userName: adminName, closesAt: window.closesAt }),

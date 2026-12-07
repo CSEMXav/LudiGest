@@ -36,6 +36,7 @@ interface UserProfile {
   email: string;
   nickname: string | null;
   visibleInMembers: boolean;
+  receiveAppInfo: boolean;
   matricule: string | null;
   role: string;
   location: string;
@@ -79,6 +80,7 @@ export default function AccountScreen() {
   const [lastName, setLastName] = useState("");
   const [nickname, setNickname] = useState("");
   const [visibleInMembers, setVisibleInMembers] = useState(true);
+  const [receiveAppInfo, setReceiveAppInfo] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locationSaving, setLocationSaving] = useState(false);
   const [notifs, setNotifs] = useState<Notif[]>([]);
@@ -100,6 +102,7 @@ export default function AccountScreen() {
       setLastName(prof.lastName ?? "");
       setNickname(prof.nickname ?? "");
       setVisibleInMembers(prof.visibleInMembers);
+      setReceiveAppInfo(prof.receiveAppInfo ?? true);
       setNotifs(ns.slice(0, 20));
     } catch {}
     setRefreshing(false);
@@ -141,6 +144,7 @@ export default function AccountScreen() {
         lastName: lastName.trim() || null,
         nickname: nickname.trim() || null,
         visibleInMembers,
+        receiveAppInfo,
       });
       if (updated?.name) {
         await updateStoredUser({ name: updated.name });
@@ -274,6 +278,19 @@ export default function AccountScreen() {
             <Switch
               value={visibleInMembers}
               onValueChange={setVisibleInMembers}
+              trackColor={{ false: P.rule, true: P.primary }}
+              thumbColor="#fff"
+            />
+          </View>
+
+          <View style={s.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.switchLabel}>Recevoir les informations de l’application</Text>
+              <Text style={s.switchDesc}>Nouveaux jeux, futurs achats, invitations aux sessions. Décoché : uniquement les rappels et retards d’emprunt.</Text>
+            </View>
+            <Switch
+              value={receiveAppInfo}
+              onValueChange={setReceiveAppInfo}
               trackColor={{ false: P.rule, true: P.primary }}
               thumbColor="#fff"
             />

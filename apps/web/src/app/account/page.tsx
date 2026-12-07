@@ -13,6 +13,7 @@ interface UserProfile {
   email: string;
   nickname: string | null;
   visibleInMembers: boolean;
+  receiveAppInfo: boolean;
   matricule: string | null;
   role: string;
   location: string;
@@ -51,6 +52,7 @@ export default function AccountPage() {
   const [lastName, setLastName] = useState("");
   const [nickname, setNickname] = useState("");
   const [visibleInMembers, setVisibleInMembers] = useState(true);
+  const [receiveAppInfo, setReceiveAppInfo] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
   const [notifications, setNotifications] = useState<UserNotificationDTO[]>([]);
@@ -65,6 +67,7 @@ export default function AccountPage() {
         setLastName(d.lastName ?? "");
         setNickname(d.nickname ?? "");
         setVisibleInMembers(d.visibleInMembers);
+        setReceiveAppInfo(d.receiveAppInfo ?? true);
       });
 
     fetch("/api/user/notifications")
@@ -78,7 +81,7 @@ export default function AccountPage() {
     const res = await fetch("/api/user/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName: firstName.trim() || null, lastName: lastName.trim() || null, nickname: nickname.trim() || null, visibleInMembers }),
+      body: JSON.stringify({ firstName: firstName.trim() || null, lastName: lastName.trim() || null, nickname: nickname.trim() || null, visibleInMembers, receiveAppInfo }),
     });
     setSaving(false);
     if (res.ok) {
@@ -194,6 +197,13 @@ export default function AccountPage() {
                   <p className="text-xs mt-0.5" style={{ color: "var(--p-ink3)" }}>Surnom et emprunts visibles par les autres.</p>
                 </div>
                 <ToggleSwitch checked={visibleInMembers} onChange={setVisibleInMembers} />
+              </div>
+              <div className="flex items-center justify-between py-4 gap-4">
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: "var(--p-ink)" }}>Recevoir les informations de l’application</p>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--p-ink3)" }}>Nouveaux jeux, futurs achats, invitations aux sessions. Décoché : uniquement les rappels et retards d’emprunt.</p>
+                </div>
+                <ToggleSwitch checked={receiveAppInfo} onChange={setReceiveAppInfo} />
               </div>
             </div>
           </section>

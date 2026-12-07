@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
   const recipientWhere = {
     suspended: false,
     emailVerified: true,
+    receiveAppInfo: true,
     ...(onlyLocation && locations.length === 1 ? { location: locations[0] } : {}),
   };
 

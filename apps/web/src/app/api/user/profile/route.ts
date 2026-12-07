@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
       email: true,
       nickname: true,
       visibleInMembers: true,
+      receiveAppInfo: true,
       matricule: true,
       role: true,
       location: true,
@@ -40,11 +41,12 @@ export async function PATCH(req: NextRequest) {
   if (!userId) return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
 
   const body = await req.json();
-  const { nickname, visibleInMembers, firstName, lastName } = body;
+  const { nickname, visibleInMembers, receiveAppInfo, firstName, lastName } = body;
 
   const data: Record<string, unknown> = {};
   if (nickname !== undefined) data.nickname = String(nickname).trim() || null;
   if (visibleInMembers !== undefined) data.visibleInMembers = Boolean(visibleInMembers);
+  if (receiveAppInfo !== undefined) data.receiveAppInfo = Boolean(receiveAppInfo);
 
   if (firstName !== undefined || lastName !== undefined) {
     let fn = firstName !== undefined ? String(firstName).trim() : undefined;
@@ -64,7 +66,7 @@ export async function PATCH(req: NextRequest) {
   const user = await prisma.user.update({
     where: { id: userId },
     data,
-    select: { id: true, name: true, firstName: true, lastName: true, nickname: true, visibleInMembers: true, matricule: true },
+    select: { id: true, name: true, firstName: true, lastName: true, nickname: true, visibleInMembers: true, receiveAppInfo: true, matricule: true },
   });
 
   return NextResponse.json(user);

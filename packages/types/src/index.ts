@@ -67,6 +67,7 @@ export interface UserAdminDTO {
   matricule?: string | null;
   nickname?: string | null;
   visibleInMembers?: boolean;
+  receiveAppInfo?: boolean;
   role: Role;
   suspended: boolean;
   emailVerified: boolean;

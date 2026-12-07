@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
       matricule: u.matricule,
       nickname: u.nickname,
       visibleInMembers: u.visibleInMembers,
+      receiveAppInfo: u.receiveAppInfo,
       role: u.role,
       suspended: u.suspended,
       emailVerified: u.emailVerified,

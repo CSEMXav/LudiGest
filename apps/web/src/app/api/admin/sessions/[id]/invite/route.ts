@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   });
   const alreadyIds = new Set(alreadyInvited.map((n) => n.userId));
   const users = (await prisma.user.findMany({
-    where: { suspended: false, emailVerified: true },
+    where: { suspended: false, emailVerified: true, receiveAppInfo: true },
     select: { id: true, email: true, name: true, firstName: true, pushToken: true },
   })).filter((u) => !alreadyIds.has(u.id));
   if (users.length === 0) {
